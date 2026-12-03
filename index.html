@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Doğum günün kutlu olsun</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#12082b;--bg2:#2b0f5e;--pink:#ff4fa3;--mint:#36e0c4;--yel:#ffd84a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:linear-gradient(160deg,var(--bg1),var(--bg2));color:#fff;font-family:'Fredoka',system-ui,sans-serif;overflow:hidden}
+#app{position:fixed;inset:0;display:flex;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);box-sizing:border-box}
+.sc{margin:auto;width:100%;max-width:520px;padding:28px 24px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;max-height:100%;overflow:auto}
+h1{margin:0;font-size:clamp(34px,11vw,56px);line-height:1.1;color:var(--yel);text-shadow:0 0 22px rgba(255,216,74,.4)}
+h1.n2{color:var(--pink);text-shadow:0 0 22px rgba(255,79,163,.45)}
+p{margin:0;font-size:18px;opacity:.9}
+.btn{font:inherit;font-weight:700;font-size:18px;color:#1a0b3a;background:var(--mint);border:0;border-radius:999px;padding:14px 34px;cursor:pointer;text-decoration:none;display:inline-block;transition:opacity .6s}
+.btn.alt{background:transparent;color:#fff;border:2px solid #fff}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.bar{width:100%;height:14px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--yel));transition:width 1s linear}
+.card{width:100%;box-sizing:border-box;display:flex;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.1);text-align:left;opacity:0;transform:translateY(12px);animation:in .6s forwards}
+.card b{color:var(--mint);text-align:right}
+@keyframes in{to{opacity:1;transform:none}}
+.sky{position:relative;width:100%;height:48vh;overflow:hidden;border-radius:18px;background:rgba(255,255,255,.06)}
+.bl{position:absolute;bottom:-90px;width:58px;height:72px;padding:0;border:0;border-radius:50% 50% 48% 48%;background:hsl(var(--h),90%,62%);animation:up var(--d) linear infinite;animation-delay:var(--dl);cursor:pointer;transition:opacity .25s}
+.bl::after{content:'';position:absolute;left:50%;top:100%;width:2px;height:26px;background:rgba(255,255,255,.5)}
+.bl.x{animation-play-state:paused;opacity:0;pointer-events:none}
+@keyframes up{to{transform:translateY(calc(-48vh - 190px))}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:2.6em}
+.chips span{background:var(--pink);border-radius:99px;padding:6px 14px;font-weight:500;opacity:0;animation:in .4s forwards}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
+.mc{aspect-ratio:1;border:0;border-radius:14px;background:rgba(255,255,255,.14);cursor:pointer;transition:background .2s}
+.btn.big{padding:24px 64px;font-size:24px}
+.msg{white-space:pre-wrap;font-size:clamp(18px,5vw,24px);line-height:1.5;font-weight:500}
+#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#mus{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;z-index:3;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px;cursor:pointer}
+#edb{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:4;border:0;border-radius:999px;padding:10px 16px;background:rgba(0,0,0,.4);color:#fff;font:inherit;cursor:pointer}
+#ed{position:fixed;left:0;right:0;bottom:0;z-index:5;max-height:82%;overflow:auto;box-sizing:border-box;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px);background:#1a0b3a;border-radius:20px 20px 0 0;display:none;flex-direction:column;gap:10px}
+#ed.on{display:flex}
+#ed label{display:flex;flex-direction:column;gap:4px;font-size:14px}
+#ed input,#ed textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid #5a3a9a;background:#2b1560;color:#fff;width:100%;box-sizing:border-box}
+#ed .row{display:flex;gap:8px;flex-wrap:wrap}#ed .row .btn{flex:1;padding:12px 8px;font-size:16px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<canvas id="cf"></canvas>
+<button id="mus" type="button" aria-label="Sesi aç veya kapat">♪</button>
+<script type="application/json" id="cfg">{"name":"Sisterem","msg":"Yeni yaşın sana sağlık, huzur ve güzel haberler getirsin.\nNice mutlu yıllara.","wa":""}</script>
+<script>
+const $ = id => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const CFG = JSON.parse($('cfg').textContent);
+CFG.msg = (CFG.msg || '').replace(/\\n/g, '\n');
+const app = $('app'), cv = $('cf'), cx = cv.getContext('2d');
+const screen = (...k) => app.replaceChildren(el('section', 'sc')) || app.firstChild.append(...k);
+let ac, mg, on = true, iv, loop, raf, P = [], tm;
+
+/* ---- ses ---- */
+const MEL = [[7,.75],[7,.25],[9,1],[7,1],[12,1],[11,2],[7,.75],[7,.25],[9,1],[7,1],[14,1],[12,2],[7,.75],[7,.25],[19,1],[16,1],[12,1],[11,1],[9,2],[17,.75],[17,.25],[16,1],[12,1],[14,1],[12,2]];
+function au() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); if (!mg) { mg = ac.createGain(); mg.gain.value = on ? .6 : 0; mg.connect(ac.destination); } } catch (e) {} }
+function tn(f, t, d, v, ty) { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = ty || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(mg); o.start(t); o.stop(t + d + .05); }
+function pop() { if (ac) { const t = ac.currentTime; tn(600, t, .1, .25, 'triangle'); tn(200, t, .14, .3); } }
+function fanfare() { if (ac) { const t = ac.currentTime; [0, 4, 7, 12].forEach((n, i) => tn(523.25 * Math.pow(2, n / 12), t + i * .12, .7, .18, 'triangle')); } }
+function song() { if (!ac) return; let t = ac.currentTime + .6; for (const [n, b] of MEL) { const f = 261.63 * Math.pow(2, n / 12); tn(f, t, b * .9, .2); tn(f * 2, t, b * .5, .05); t += b * .55; } loop = setTimeout(song, (t - ac.currentTime + 1.5) * 1000); }
+$('mus').onclick = () => { on = !on; $('mus').textContent = on ? '♪' : '×'; if (mg) mg.gain.value = on ? .6 : 0; };
+
+let S = [];
+function boom(x, y) {
+  const h = Math.random() * 360;
+  for (let i = 0; i < 36; i++) { const a = Math.random() * 6.283, v = 1.5 + Math.random() * 4; S.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, c: h }); }
+  if (ac) tn(160, ac.currentTime, .25, .25);
+}
+function confetti() {
+  cv.width = innerWidth; cv.height = innerHeight; P = []; S = [];
+  for (let i = 0; i < 160; i++) P.push({ x: Math.random() * cv.width, y: -Math.random() * cv.height * .7, vx: Math.random() * 2 - 1, vy: 2 + Math.random() * 3, r: Math.random() * 6, vr: Math.random() * .2 - .1, w: 6 + Math.random() * 5, h: 10 + Math.random() * 6, c: `hsl(${Math.random() * 360},90%,62%)` });
+  for (let k = 0; k < 6; k++) setTimeout(() => boom(cv.width * (.15 + Math.random() * .7), cv.height * (.12 + Math.random() * .3)), 400 + k * 700);
+  cancelAnimationFrame(raf); const end = performance.now() + 7000;
+  (function f() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    P.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += p.vr; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore(); });
+    S.forEach(q => { q.x += q.vx; q.y += q.vy; q.vy += .06; q.l -= .012; cx.globalAlpha = Math.max(0, q.l); cx.fillStyle = `hsl(${q.c},100%,65%)`; cx.beginPath(); cx.arc(q.x, q.y, 2.2, 0, 7); cx.fill(); });
+    cx.globalAlpha = 1; S = S.filter(q => q.l > 0); P = P.filter(p => p.y < cv.height + 20);
+    if (performance.now() < end || P.length || S.length) raf = requestAnimationFrame(f);
+  })();
+}
+
+/* ---- akış ---- */
+const clear = () => { clearInterval(iv); clearTimeout(loop); clearTimeout(tm); cancelAnimationFrame(raf); cx.clearRect(0, 0, cv.width, cv.height); };
+const next = f => { tm = setTimeout(f, 1200); };
+function intro() {
+  clear(); const b = el('button', 'btn', 'Başla'); b.onclick = () => { au(); g1(); };
+  screen(el('h1', 0, CFG.name), el('p', 0, 'Önce küçük bir oyun.'), b);
+}
+function g1() {
+  const N = 8; let left = N; const h = el('p', 0, 'Balonları patlat: ' + left), sky = el('div', 'sky');
+  for (let i = 0; i < N; i++) {
+    const b = el('button', 'bl'); b.setAttribute('aria-label', 'Balon');
+    b.style.setProperty('--h', (i * 53 + 310) % 360); b.style.setProperty('--d', (7 + (i * 1.3) % 4) + 's'); b.style.setProperty('--dl', '-' + (i * 1.9) + 's');
+    b.style.left = `calc(${(i + .5) / N * 100}% - 29px)`;
+    b.onclick = () => { b.classList.add('x'); pop(); left--; h.textContent = left ? 'Balonları patlat: ' + left : 'Süper'; if (!left) next(final); };
+    sky.append(b);
+  }
+  screen(h, sky);
+}
+function final() {
+  clear();
+  const m = (CFG.msg || '').trim(), t = el('div', 'msg'), a = document.createTextNode(''), b = el('span'); b.style.visibility = 'hidden'; b.textContent = m; t.append(a, b);
+  const re = el('button', 'btn alt', 'Tekrar izle'); re.style.opacity = 0; re.onclick = intro;
+  const wa = (CFG.wa || '').replace(/\D/g, ''), kids = [el('h1', 0, 'Doğum günün kutlu olsun'), el('h1', 'n2', CFG.name)];
+  if (m) kids.push(t);
+  let th = null; if (wa) { th = el('a', 'btn', 'Teşekkür et'); th.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Çok güzeldi, teşekkür ederim!'); th.target = '_blank'; th.rel = 'noopener'; th.style.opacity = 0; kids.push(th); }
+  kids.push(re); screen(...kids);
+  confetti(); fanfare(); song();
+  const end = () => { re.style.opacity = 1; if (th) th.style.opacity = 1; };
+  if (!m) { setTimeout(end, 1800); return; }
+  let i = 0; iv = setInterval(() => { a.data = m.slice(0, ++i); b.textContent = m.slice(i); if (i >= m.length) { clearInterval(iv); end(); } }, 38);
+}
+intro();
+
+/* ---- düzenleme paneli (sadece sahibine görünür) ---- */
+(async () => {
+  try {
+    if (!window.claude || !claude.use) return;
+    const u = await claude.use('user'); if (!u || !u.isOwner()) return;
+    const F = [['name', 'İsim', 1], ['msg', 'Mesaj', 3], ['wa', 'WhatsApp numarası (90 ile başla, boşsa düğme çıkmaz)', 1]];
+    const b = el('button', 0, 'Düzenle'); b.id = 'edb'; const p = el('div'); p.id = 'ed'; const T = {};
+    F.forEach(([k, l, r]) => { const lb = el('label', 0, l), t = el(r > 1 ? 'textarea' : 'input'); if (r > 1) t.rows = r; t.value = CFG[k] || ''; T[k] = t; lb.append(t); p.append(lb); });
+    const st = el('div'), row = el('div', 'row'), bp = el('button', 'btn alt', 'Önizle'), bs = el('button', 'btn', 'Kaydet'), bc = el('button', 'btn alt', 'Kapat');
+    const rd = () => F.forEach(([k]) => { CFG[k] = T[k].value; });
+    b.onclick = () => p.classList.add('on'); bc.onclick = () => p.classList.remove('on');
+    bp.onclick = () => { rd(); p.classList.remove('on'); intro(); };
+    bs.onclick = async () => {
+      rd(); const a = await claude.use('artifact'); if (!a) { st.textContent = 'Kaydetme burada kullanılamıyor.'; return; }
+      const c = document.documentElement.cloneNode(true);
+      c.querySelector('#cfg').textContent = JSON.stringify(CFG).replace(/</g, '\\u003c'); c.querySelector('#app').replaceChildren();
+      ['edb', 'ed'].forEach(i => c.querySelector('#' + i).remove()); st.textContent = 'Kaydediliyor…';
+      try { await a.publish('<!doctype html>\n' + c.outerHTML); } catch (e) { st.textContent = 'Kaydedilemedi, tekrar dene.'; }
+    };
+    row.append(bp, bs, bc); p.append(st, row); document.body.append(b, p);
+  } catch (e) {}
+})();
+</script>
+
+
+</body></html>
